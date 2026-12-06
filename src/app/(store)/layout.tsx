@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Atmosphere } from "@/components/Atmosphere";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Header } from "@/components/Header";
+import { Loader } from "@/components/Loader";
 import { assetUrl, brand } from "@/lib/brand";
 import { fontClasses } from "@/lib/fonts";
 import { validateBrand } from "@/lib/validate-brand";
@@ -24,6 +25,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
     <html
       lang="en"
       className={`${fontClasses()} antialiased`}
+      suppressHydrationWarning
       style={
         {
           "--brand-accent": theme.accent,
@@ -33,7 +35,16 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
         } as React.CSSProperties
       }
     >
+      <head>
+        {/* Skip the loading screen before first paint for visitors who already saw it this session */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("stryd-loaded"))document.documentElement.setAttribute("data-skip-loader","")}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="scene" suppressHydrationWarning>
+        <Loader />
         <Atmosphere
           accent={theme.accent}
           wall={theme.wall}
