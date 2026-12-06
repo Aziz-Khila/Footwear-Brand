@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useState } from "react";
 import { rememberPageOrigin, revealReturn } from "@/lib/camera";
-import { WALL_COLUMNS, formatPrice, pad, products } from "@/lib/products";
+import { WALL_COLUMNS, formatPrice, pad, wallProducts } from "@/lib/products";
 import { ShoeOnShelf } from "./ShoeOnShelf";
 
 export function Wall() {
@@ -20,7 +20,7 @@ export function Wall() {
       style={{ "--wall-cols": WALL_COLUMNS } as React.CSSProperties}
       className="wall grid w-full grid-cols-2 gap-x-4 gap-y-10 px-5 md:grid-cols-[repeat(var(--wall-cols),minmax(0,1fr))] md:gap-x-6 md:gap-y-[6svh] md:px-[4vw]"
     >
-      {products.map((p, i) => (
+      {wallProducts.map((p, i) => (
         <li key={p.slug} className="wall-cell">
           <Link
             href={`/p/${p.slug}`}
@@ -38,8 +38,8 @@ export function Wall() {
               priority={i < WALL_COLUMNS}
               className="w-[min(92%,34svh)] md:w-[min(92%,36svh)]"
             />
-            <div className="wall-label label mt-4 flex w-[min(92%,34svh)] justify-between md:w-[min(92%,36svh)]">
-              <span>
+            <div className="wall-label label mt-4 flex w-[min(92%,34svh)] justify-between gap-3 md:w-[min(92%,36svh)]">
+              <span className="min-w-0 truncate">
                 <span className="text-mute/60">{pad(i + 1)}</span>&nbsp;&nbsp;
                 <span className="text-ink">{p.name}</span>
               </span>

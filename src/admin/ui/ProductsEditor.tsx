@@ -10,12 +10,18 @@ import { Button, Chips, Field, NumberInput, Panel, Slider, TextArea, TextInput }
 type Props = {
   brand: BrandConfig;
   products: ProductData[];
-  onChange: (products: ProductData[]) => void;
+  /** Applied to the latest list, so edits made while photos upload are never overwritten. */
+  onChange: (edit: (products: ProductData[]) => ProductData[]) => void;
   modelReady: boolean;
   onModelReady: () => void;
   onPreview: (slug: string) => void;
   onError: (message: string) => void;
 };
+
+/** Export suffixes such as "_01_00_standard" that shops append to number their shots. */
+const SHOT_SUFFIX = /([-_+ ]\d{1,2}){1,2}[-_+ ]standard(?=(\s*\(\d+\))?$)/i;
+/** Article codes such as "BD7633": kept for telling products apart, left out of the name. */
+const SKU = /(?<![a-z0-9])[a-z]{2}\d{4}(?![a-z0-9])/gi;
 
 /** Words photographers add to tell shots apart; ignored when grouping photos into one product. */
 const VIEW_WORDS =
@@ -25,6 +31,8 @@ const VIEW_WORDS =
 const productNameFromFile = (name: string) =>
   name
     .replace(/\.[^.]+$/, "")
+    .replace(SHOT_SUFFIX, "")
+    .replace(SKU, " ")
     .replace(/\(\d+\)/g, " ")
     .replace(/%20|[-_+]+/g, " ")
     .replace(VIEW_WORDS, " ")
@@ -35,12 +43,12 @@ const productNameFromFile = (name: string) =>
     .map((w) => (/^[A-Z]{1,2}$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
     .join(" ") || "New Pair";
 
-/** Photos whose names only differ by a copy number or a view word become one product. */
+/** Photos whose names only differ by a shot number, copy number or view word become one product. */
 function groupPhotos(files: File[]) {
   const groups = new Map<string, { name: string; files: File[] }>();
   for (const file of files) {
     const name = productNameFromFile(file.name);
-    const key = slugify(name, "pair");
+    const key = slugify([name, ...(file.name.match(SKU) ?? [])].join(" "), "pair");
     const g = groups.get(key) ?? { name, files: [] };
     g.files.push(file);
     groups.set(key, g);
@@ -49,11 +57,11 @@ function groupPhotos(files: File[]) {
 }
 
 /**
- * Side profiles first (best score first, toe-left preferred so nothing needs mirroring),
- * then the other views in upload order.
+ * Side profiles first (toe-left ones ahead of the rest, so nothing needs mirroring when
+ * avoidable, then best score), then the other views in upload order.
  */
 const rankForWall = (shoes: UploadedShoe[]) => {
-  const wallScore = (s: UploadedShoe) => s.sideScore + (s.facing === "left" ? 0.1 : 0);
+  const wallScore = (s: UploadedShoe) => s.sideScore + (s.facing === "left" ? 10 : 0);
   const sides = shoes.filter((s) => s.view === "side").sort((a, b) => wallScore(b) - wallScore(a));
   const others = shoes.filter((s) => s.view !== "side");
   return sides.length ? [...sides, ...others] : [...others].sort((a, b) => b.sideScore - a.sideScore);
@@ -149,7 +157,18 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
   const current = products.find((p) => p.slug === selected) ?? null;
 
   const update = (slug: string, patch: Partial<ProductData>) =>
-    onChange(products.map((p) => (p.slug === slug ? { ...p, ...patch } : p)));
+    onChange((list) => list.map((p) => (p.slug === slug ? { ...p, ...patch } : p)));
+
+  /**
+   * For changes that land after an upload or flip: by then the product may have been renamed
+   * or edited, so find it by its wall photo as well and build on its latest state.
+   */
+  const updateLater = (target: ProductData, patch: (latest: ProductData) => Partial<ProductData>) =>
+    onChange((list) =>
+      list.map((p) =>
+        p.slug === target.slug || p.image.file === target.image.file ? { ...p, ...patch(p) } : p,
+      ),
+    );
 
   const select = (slug: string) => {
     setSelected(slug);
@@ -181,31 +200,31 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
     if (!files?.length) return;
     const groups = groupPhotos([...files]);
     const counter = { done: 0, total: files.length };
-    let next = products;
     let last: string | null = null;
     try {
       for (const group of groups) {
         const [main, ...rest] = await processAll(group.files, counter);
         const wallImage = await wallReady(toImage(main));
-        const slug = uniqueSlug(slugify(group.name, "pair"), next.map((p) => p.slug));
-        next = [
-          ...next,
-          {
-            slug,
-            name: group.name,
-            line: products[0]?.line ?? "",
-            colorway: "",
-            price: products[0]?.price ?? 150,
-            description: "",
-            details: [],
-            soldOut: [],
-            scale: main.scale,
-            image: wallImage,
-            gallery: rest.map(toImage),
-          },
-        ];
-        last = slug;
-        onChange(next);
+        onChange((list) => {
+          const slug = uniqueSlug(slugify(group.name, "pair"), list.map((p) => p.slug));
+          last = slug;
+          return [
+            ...list,
+            {
+              slug,
+              name: group.name,
+              line: list[0]?.line ?? "",
+              colorway: "",
+              price: list[0]?.price ?? 150,
+              description: "",
+              details: [],
+              soldOut: [],
+              scale: main.scale,
+              image: wallImage,
+              gallery: rest.map(toImage),
+            },
+          ];
+        });
       }
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
@@ -217,17 +236,21 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
     if (!current || !files?.length) return;
     try {
       const shoes = await processAll([...files], { done: 0, total: files.length });
-      const gallery = [...current.gallery, ...shoes.map(toImage)];
-      // A real side view replaces a wall photo that isn't one
+      const added = shoes.map(toImage);
+      // A real side view replaces a wall photo that isn't one, and a toe-left one replaces a mirrored copy
       const best = shoes[0];
-      if (current.image.view === "angle" && best.view === "side") {
-        update(current.slug, {
-          image: await wallReady(toImage(best)),
+      const replaces =
+        best.view === "side" &&
+        (current.image.view === "angle" || (!!current.image.mirrorOf && best.facing === "left"));
+      if (replaces) {
+        const image = await wallReady(toImage(best));
+        updateLater(current, (p) => ({
+          image,
           scale: best.scale,
-          gallery: [unmirrored(current.image), ...gallery.filter((g) => g.file !== best.file)],
-        });
+          gallery: [unmirrored(p.image), ...p.gallery, ...added.filter((g) => g.file !== best.file)],
+        }));
       } else {
-        update(current.slug, { gallery });
+        updateLater(current, (p) => ({ gallery: [...p.gallery, ...added] }));
       }
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
@@ -243,12 +266,10 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
     const [first, ...rest] = views;
     const sameWall = first.file === (current.image.mirrorOf ?? current.image.file);
     try {
-      update(current.slug, {
-        ...(sameWall
-          ? {}
-          : { image: await wallReady(first), scale: scaleForAspect(first.width / first.height) }),
-        gallery: rest,
-      });
+      const wall = sameWall
+        ? {}
+        : { image: await wallReady(first), scale: scaleForAspect(first.width / first.height) };
+      updateLater(current, () => ({ ...wall, gallery: rest }));
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
     }
@@ -263,7 +284,8 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
     if (!current || !files?.[0]) return;
     try {
       const shoe = await uploadShoe(files[0], "Removing background");
-      update(current.slug, { scale: shoe.scale, image: await wallReady(toImage(shoe)) });
+      const image = await wallReady(toImage(shoe));
+      updateLater(current, () => ({ scale: shoe.scale, image }));
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
     }
@@ -279,16 +301,16 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
     try {
       const img = await api.flip(current.image.file);
       const facing = current.image.facing === "right" ? "left" : current.image.facing === "left" ? "right" : undefined;
-      update(current.slug, {
+      updateLater(current, (p) => ({
         image: {
-          ...current.image,
+          ...p.image,
           file: img.file,
           width: img.width,
           height: img.height,
           mirrorOf: current.image.file,
           ...(facing ? { facing } : {}),
         },
-      });
+      }));
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -311,16 +333,18 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
     if (!window.confirm(`Delete “${current.name}”?`)) return;
     const i = products.findIndex((p) => p.slug === current.slug);
     const next = products.filter((p) => p.slug !== current.slug);
-    onChange(next);
+    onChange((list) => list.filter((p) => p.slug !== current.slug));
     setSelected(next[Math.min(i, next.length - 1)]?.slug ?? null);
   };
 
   const move = (from: number, to: number) => {
     if (from === to) return;
-    const next = [...products];
-    const [item] = next.splice(from, 1);
-    next.splice(to, 0, item);
-    onChange(next);
+    onChange((list) => {
+      const next = [...list];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
   };
 
   return (
@@ -411,6 +435,12 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
             <p className="rounded-lg border border-amber-300/25 bg-amber-300/10 px-3 py-2 text-[12px] text-amber-200">
               This wall photo doesn&apos;t look like a side view. The wall and the zoom look best with a side
               profile — add one with “Add angles” or move a side view first below.
+            </p>
+          )}
+          {current.image.mirrorOf && (
+            <p className="rounded-lg border border-amber-300/25 bg-amber-300/10 px-3 py-2 text-[12px] text-amber-200">
+              This wall photo is mirrored so the toe points left, which makes logos and lettering read backwards.
+              Add a toe-left shot with “Add angles”, or press “Flip direction” to keep the original.
             </p>
           )}
           <div className="flex flex-wrap gap-2">

@@ -1,9 +1,10 @@
 import brandJson from "@/brand/brand.json";
 import productsJson from "@/brand/products.json";
-import { DEFAULT_LANDING, DEFAULT_SOCIALS } from "./defaults";
+import { DEFAULT_LANDING, DEFAULT_LOCATION, DEFAULT_SOCIALS } from "./defaults";
 import type { BrandConfig, ProductData } from "./schema";
 
-type BrandFile = Omit<BrandConfig, "landing" | "socials" | "logoText"> & {
+type BrandFile = Omit<BrandConfig, "landing" | "socials" | "logoText" | "location"> & {
+  location?: Partial<BrandConfig["location"]>;
   landing?: Partial<BrandConfig["landing"]>;
   socials?: BrandConfig["socials"];
   logoText?: boolean;
@@ -25,6 +26,7 @@ export const brand: BrandConfig = {
   ...file,
   logoText: file.logoText ?? true,
   socials: { ...DEFAULT_SOCIALS, ...file.socials },
+  location: { ...DEFAULT_LOCATION, ...file.location },
   landing,
 };
 

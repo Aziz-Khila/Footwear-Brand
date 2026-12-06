@@ -1,237 +1,134 @@
 [
   {
-    "slug": "ember-run",
-    "name": "Ember Run",
+    "slug": "nike-air-force-1-07",
+    "name": "Nike Air Force 1 '07",
+    "line": "Lifestyle",
+    "colorway": "White / White",
+    "price": 119.99,
+    "description": "The 1982 basketball original in all-white leather.",
+    "details": [
+      "Leather upper",
+      "Perforated toe",
+      "Rubber cupsole"
+    ],
+    "soldOut": [],
+    "scale": 0.9,
+    "image": {
+      "file": "shoe-mx7954lm2ih8.png",
+      "width": 1400,
+      "height": 667,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "adidas-handball-spezial",
+    "name": "Adidas Handball Spezial",
+    "line": "Classics",
+    "colorway": "Collegiate Navy / Clear Sky / Gum",
+    "price": 110,
+    "description": "A handball court shoe from the late 1970s, in navy suede with a gum sole.",
+    "details": [
+      "Suede upper",
+      "Gum rubber outsole",
+      "Style BD7633"
+    ],
+    "soldOut": [],
+    "scale": 0.92,
+    "image": {
+      "file": "shoe-mx78z7mkugvx.png",
+      "width": 1400,
+      "height": 589,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": [
+      {
+        "file": "shoe-mx78z8v80jzn.png",
+        "width": 1400,
+        "height": 590,
+        "view": "side",
+        "facing": "right"
+      }
+    ]
+  },
+  {
+    "slug": "nike-air-max-90",
+    "name": "Nike Air Max 90",
     "line": "Running",
-    "colorway": "Signal Coral / Amber",
-    "price": 210,
-    "description": "A full-length visible air unit wrapped in an engineered coral mesh. Built for long miles, styled for longer nights.",
+    "colorway": "White / Light Smoke Grey / Photon Dust",
+    "price": 149.99,
+    "description": "The 1990 runner with its visible Air unit in the heel.",
     "details": [
-      "Engineered knit mesh",
-      "Full-length air unit",
-      "Rubber waffle outsole"
-    ],
-    "soldOut": [
-      "38",
-      "46"
-    ],
-    "scale": 0.9,
-    "image": {
-      "file": "shoe-01.png",
-      "width": 1017,
-      "height": 511
-    },
-    "gallery": []
-  },
-  {
-    "slug": "court-88-hi",
-    "name": "Court 88 Hi",
-    "line": "Basketball",
-    "colorway": "Forest / Bone",
-    "price": 165,
-    "description": "A late-80s court silhouette rebuilt in full-grain leather with a padded collar and a lockdown ankle strap.",
-    "details": [
-      "Full-grain leather",
-      "Hook & loop ankle strap",
-      "Cupsole construction"
-    ],
-    "soldOut": [
-      "44"
-    ],
-    "scale": 0.8,
-    "image": {
-      "file": "shoe-02.png",
-      "width": 977,
-      "height": 617
-    },
-    "gallery": []
-  },
-  {
-    "slug": "hangar-03",
-    "name": "Hangar 03",
-    "line": "Lifestyle",
-    "colorway": "Cobalt / Ice",
-    "price": 185,
-    "description": "Quilted patent panels inflated like a flight jacket, floating on twin translucent air pods. The flagship of the Hangar series.",
-    "details": [
-      "Quilted patent upper",
-      "Twin visible air pods",
-      "Breathable mesh tongue"
-    ],
-    "soldOut": [
-      "39"
-    ],
-    "scale": 0.9,
-    "image": {
-      "file": "shoe-03.png",
-      "width": 1055,
-      "height": 555
-    },
-    "gallery": []
-  },
-  {
-    "slug": "cloudbank",
-    "name": "Cloudbank",
-    "line": "Lifestyle",
-    "colorway": "Lilac Haze",
-    "price": 195,
-    "description": "Tonal suede and nubuck sculpted over a wave-form platform. Soft in every sense of the word.",
-    "details": [
-      "Suede & nubuck upper",
-      "Sculpted platform sole",
-      "Padded high collar"
+      "Visible Max Air heel unit",
+      "Rubber waffle-pattern outsole",
+      "Style FN8005-100"
     ],
     "soldOut": [],
-    "scale": 0.8,
+    "scale": 0.91,
     "image": {
-      "file": "shoe-04.png",
-      "width": 884,
-      "height": 609
+      "file": "shoe-mx795avoeh3g.png",
+      "width": 1400,
+      "height": 648,
+      "view": "side",
+      "facing": "left"
     },
     "gallery": []
   },
   {
-    "slug": "ridgeline",
-    "name": "Ridgeline",
-    "line": "Trail",
-    "colorway": "Graphite / Olive / Signal",
-    "price": 220,
-    "description": "An all-terrain trail runner with quick-pull laces, a protective rand and deep multi-directional lugs.",
+    "slug": "new-balance-530",
+    "name": "New Balance 530",
+    "line": "Running",
+    "colorway": "White / Silver / Navy",
+    "price": 120,
+    "description": "A 2000s running design with an open mesh upper and ABZORB cushioning.",
     "details": [
-      "Ripstop mesh upper",
-      "Quick-pull lacing",
-      "5mm multi-directional lugs"
-    ],
-    "soldOut": [
-      "38",
-      "39"
-    ],
-    "scale": 0.9,
-    "image": {
-      "file": "shoe-05.png",
-      "width": 1044,
-      "height": 518
-    },
-    "gallery": []
-  },
-  {
-    "slug": "terrace",
-    "name": "Terrace",
-    "line": "Classics",
-    "colorway": "Rose / Fuchsia / Gum",
-    "price": 130,
-    "description": "The terrace classic in brushed rose suede, finished with a fuchsia leather stripe and a vintage gum sole.",
-    "details": [
-      "Brushed suede upper",
-      "Leather side stripe",
-      "Natural gum outsole"
-    ],
-    "soldOut": [
-      "42"
-    ],
-    "scale": 0.88,
-    "image": {
-      "file": "shoe-06.png",
-      "width": 972,
-      "height": 450
-    },
-    "gallery": []
-  },
-  {
-    "slug": "block-hi",
-    "name": "Block Hi",
-    "line": "Classics",
-    "colorway": "Slate / Royal / Gum",
-    "price": 150,
-    "description": "A monolithic high-top in slate nubuck, split by a single royal-blue band over a translucent gum cupsole.",
-    "details": [
-      "Nubuck upper",
-      "Contrast foxing band",
-      "Translucent gum cupsole"
+      "Mesh upper",
+      "ABZORB midsole",
+      "Silver overlays"
     ],
     "soldOut": [],
-    "scale": 0.8,
+    "scale": 0.9,
     "image": {
-      "file": "shoe-07.png",
-      "width": 966,
-      "height": 592
+      "file": "shoe-mx78xcf52d3i.png",
+      "width": 813,
+      "height": 390,
+      "view": "side",
+      "facing": "left",
+      "mirrorOf": "shoe-mx78xcal5ub3.png"
     },
     "gallery": []
   },
   {
-    "slug": "void-slip",
-    "name": "Void Slip",
-    "line": "Atelier",
-    "colorway": "Bone / Clear",
-    "price": 240,
-    "description": "No laces, no logos, no noise. A single sheet of bone leather moulded over a frosted clear sole.",
-    "details": [
-      "Seamless nappa leather",
-      "Frosted TPU sole",
-      "Made in Portugal"
-    ],
-    "soldOut": [
-      "45",
-      "46"
-    ],
-    "scale": 0.88,
-    "image": {
-      "file": "shoe-08.png",
-      "width": 894,
-      "height": 371
-    },
-    "gallery": []
-  },
-  {
-    "slug": "rally-low",
-    "name": "Rally Low",
+    "slug": "air-jordan-1-low",
+    "name": "Air Jordan 1 Low",
     "line": "Court",
-    "colorway": "White / Coral",
-    "price": 140,
-    "description": "A clean court low in tumbled white leather with a coral heel wrap. The everyday pair.",
+    "colorway": "White / White",
+    "price": 129.99,
+    "description": "The low-cut take on the first Air Jordan, in tonal white.",
     "details": [
-      "Tumbled leather",
-      "Contrast heel wrap",
-      "Stitched cupsole"
+      "Leather upper",
+      "Encapsulated Air cushioning",
+      "Style 553558-136"
     ],
     "soldOut": [],
-    "scale": 0.88,
+    "scale": 0.92,
     "image": {
-      "file": "shoe-09.png",
-      "width": 958,
-      "height": 453
-    },
-    "gallery": []
-  },
-  {
-    "slug": "prism-knit",
-    "name": "Prism Knit",
-    "line": "Running",
-    "colorway": "Sky / Coral / Volt",
-    "price": 175,
-    "description": "A sock-fit knit fading from sky to coral, locked onto a high-rebound volt foam midsole.",
-    "details": [
-      "Gradient sock knit",
-      "High-rebound foam",
-      "Laceless entry"
-    ],
-    "soldOut": [
-      "40"
-    ],
-    "scale": 0.9,
-    "image": {
-      "file": "shoe-mw6bb4sxqvxj.png",
-      "width": 991,
-      "height": 462
+      "file": "shoe-mx7955t6msbf.png",
+      "width": 1400,
+      "height": 627,
+      "view": "side",
+      "facing": "left"
     },
     "gallery": []
   },
   {
     "slug": "vapor-17-elite-sg-pro",
-    "name": "VAPOR 17 ELITE SG PRO",
+    "name": "Nike Mercurial Vapor 17 Elite",
     "line": "Football",
     "colorway": "Bright Crimson / Copper",
-    "price": 210,
+    "price": 279.99,
     "description": "A soft-ground speed boot. A sock-fit knit upper with a metallic copper stripe, locked onto a plate with screw-in studs for wet, heavy pitches.",
     "details": [
       "Sock-fit knit upper",
@@ -260,5 +157,221 @@
         "facing": "right"
       }
     ]
+  },
+  {
+    "slug": "nike-air-max-95",
+    "name": "Nike Air Max 95 Big Bubble",
+    "line": "Running",
+    "colorway": "Black / White / Wolf Grey / Anthracite",
+    "price": 189.99,
+    "description": "The layered 1995 runner with enlarged Air units.",
+    "details": [
+      "Layered upper",
+      "Visible Max Air",
+      "Style IX7924-001"
+    ],
+    "soldOut": [],
+    "scale": 0.89,
+    "image": {
+      "file": "shoe-mx795d8cmwzl.png",
+      "width": 1400,
+      "height": 683,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "adidas-campus-00s",
+    "name": "Adidas Campus 00s",
+    "line": "Lifestyle",
+    "colorway": "Wonder Quartz / Cream White / Wonder Mauve",
+    "price": 120,
+    "description": "The Campus with chunky 2000s proportions, in pale pink suede.",
+    "details": [
+      "Suede upper",
+      "Rubber outsole",
+      "Style JH5628"
+    ],
+    "soldOut": [],
+    "scale": 0.88,
+    "image": {
+      "file": "shoe-mx79007igrmo.png",
+      "width": 1400,
+      "height": 705,
+      "view": "side",
+      "facing": "left",
+      "mirrorOf": "shoe-mx78z6dfas4m.png"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "nike-dunk-low-premium",
+    "name": "Nike Dunk Low Premium",
+    "line": "Court",
+    "colorway": "Bog Green / Black / Luminous Green",
+    "price": 129.99,
+    "description": "The 1985 college hoops shape with a croc-textured upper.",
+    "details": [
+      "Textured upper",
+      "Rubber cupsole",
+      "Style IX5169-300"
+    ],
+    "soldOut": [],
+    "scale": 0.91,
+    "image": {
+      "file": "shoe-mx795c1tk1mu.png",
+      "width": 1400,
+      "height": 643,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "nike-p-6000",
+    "name": "Nike P-6000",
+    "line": "Running",
+    "colorway": "College Grey / Vast Grey / Coconut Milk / Burgundy Crush",
+    "price": 109.99,
+    "description": "A mash-up of early-2000s Pegasus runners in mesh and metallic overlays.",
+    "details": [
+      "Mesh upper",
+      "Foam midsole",
+      "Style CD6404-028"
+    ],
+    "soldOut": [],
+    "scale": 0.9,
+    "image": {
+      "file": "shoe-mw6lv36dbh9n.png",
+      "width": 951,
+      "height": 447,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": [
+      {
+        "file": "shoe-mw6lv9aja2bu.png",
+        "width": 949,
+        "height": 423,
+        "view": "side",
+        "facing": "right"
+      }
+    ]
+  },
+  {
+    "slug": "nike-air-max-plus",
+    "name": "Nike Air Max Plus",
+    "line": "Running",
+    "colorway": "White / Black / Cool Grey",
+    "price": 189.99,
+    "description": "The 1998 design with wavy side ribs and Tuned Air.",
+    "details": [
+      "Mesh upper",
+      "Tuned Air cushioning",
+      "Style 604133-139"
+    ],
+    "soldOut": [],
+    "scale": 0.92,
+    "image": {
+      "file": "shoe-mx79576hcmuh.png",
+      "width": 1400,
+      "height": 608,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "jordan-spizike-low",
+    "name": "Jordan Spizike Low",
+    "line": "Court",
+    "colorway": "White / Grey Fog / Fire Red / Black",
+    "price": 169.99,
+    "description": "A low-cut blend of details from several classic Jordans.",
+    "details": [
+      "Leather upper",
+      "Speckled midsole",
+      "Style IV6047-100"
+    ],
+    "soldOut": [],
+    "scale": 0.87,
+    "image": {
+      "file": "shoe-mx795efb073a.png",
+      "width": 1400,
+      "height": 741,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "nike-sb-blazer-mid",
+    "name": "Nike SB Zoom Blazer Mid",
+    "line": "Skate",
+    "colorway": "Black / White",
+    "price": 94.99,
+    "description": "The mid-cut Blazer rebuilt for skateboarding, in black suede.",
+    "details": [
+      "Suede upper",
+      "Zoom Air cushioning",
+      "Vulcanised sole"
+    ],
+    "soldOut": [],
+    "scale": 0.86,
+    "image": {
+      "file": "shoe-mx78za72mpxn.png",
+      "width": 1400,
+      "height": 773,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "nike-shox-nz",
+    "name": "Nike Shox NZ",
+    "line": "Running",
+    "colorway": "Black",
+    "price": 129.99,
+    "description": "The early-2000s runner on its column heel, in glossy black.",
+    "details": [
+      "Glossy upper",
+      "Nike Shox heel columns",
+      "Style IV5704-901"
+    ],
+    "soldOut": [],
+    "scale": 0.88,
+    "image": {
+      "file": "shoe-mx798duoyfh7.png",
+      "width": 1400,
+      "height": 723,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "nike-initiator",
+    "name": "Nike Initiator",
+    "line": "Running",
+    "colorway": "Light Bone / Coconut Milk / Metallic Silver",
+    "price": 84.99,
+    "description": "A retro runner in mesh with metallic details.",
+    "details": [
+      "Mesh upper",
+      "Foam midsole",
+      "Style HQ1179-001"
+    ],
+    "soldOut": [],
+    "scale": 0.89,
+    "image": {
+      "file": "shoe-mx7958i28lgf.png",
+      "width": 1400,
+      "height": 692,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": []
   }
 ]

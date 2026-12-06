@@ -91,13 +91,18 @@ export function ProductView({ product, prev, next, showPrev, showNext, index, to
   return (
     <main ref={mainRef} className="vt-page pdp relative min-h-svh overflow-x-hidden md:h-svh md:overflow-hidden">
       {/* Title */}
-      <div className="relative z-10 px-5 pt-20 md:absolute md:left-8 md:top-24 md:p-0">
+      {/* The right edge stops short of the purchase panel so long names wrap instead of running under it */}
+      <div className="relative z-10 px-5 pt-20 md:pointer-events-none md:absolute md:left-8 md:right-[356px] md:top-24 md:p-0 md:*:pointer-events-auto">
         <motion.p {...rise(0)} className="label">
           {brand.name} / {product.line}
         </motion.p>
         <motion.h1
           {...rise(0.05)}
-          className="mt-2 text-[clamp(2.4rem,4.6vw,4.75rem)] font-semibold uppercase leading-[0.9] tracking-[-0.045em] text-ink"
+          className={`mt-2 text-balance break-words font-semibold uppercase leading-[0.9] tracking-[-0.045em] text-ink ${
+            product.name.length > 24
+              ? "text-[clamp(1.8rem,3vw,3rem)]"
+              : "text-[clamp(2.4rem,4.6vw,4.75rem)]"
+          }`}
         >
           {product.name}
         </motion.h1>

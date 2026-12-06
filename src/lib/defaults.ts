@@ -5,13 +5,19 @@ export const DEFAULT_LANDING = {
   featured: [] as string[],
   featuredLabel: "Featured drop",
   rackTitle: "The full rack",
-  promises: [
-    { title: "Free shipping", body: "Tracked to your door within 48 hours on qualifying orders." },
-    { title: "30-day returns", body: "Not the one? Send it back within 30 days, no questions asked." },
-    { title: "Built to last", body: "Premium leathers, knits and foams, finished by hand." },
-  ],
   closingTitle: "Find your pair.",
-  newsletter: "New drops land here first. No spam, ever.",
+};
+
+/** Physical store / studio details. Leave `address` empty to hide the Visit section. */
+export const DEFAULT_LOCATION = {
+  title: "Visit the store",
+  address: "",
+  city: "",
+  hours: "",
+  phone: "",
+  email: "",
+  /** Optional: paste a Google Maps link for the "Get directions" button. Falls back to a search on the address. */
+  mapsUrl: "",
 };
 
 export const DEFAULT_SOCIALS = {

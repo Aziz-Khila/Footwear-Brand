@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { formatPrice, pad, type Product } from "@/lib/products";
 import { ShelfUnit } from "../ShoeOnShelf";
+import { RackModal } from "./RackModal";
 
 /**
  * The whole catalogue on one long shelf. On desktop the section pins and vertical
@@ -15,6 +15,7 @@ export function Rack({ title, products, index }: { title: string; products: Prod
   const track = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [distance, setDistance] = useState(0);
+  const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
     const el = track.current;
@@ -52,10 +53,12 @@ export function Rack({ title, products, index }: { title: string; products: Prod
         <div className={distance ? "" : "overflow-x-auto [scrollbar-width:none] snap-x snap-mandatory"}>
           <motion.div ref={track} style={{ x }} className="flex w-max gap-6 px-5 will-change-transform md:gap-10 md:px-8">
             {products.map((p, i) => (
-              <Link
+              <button
                 key={p.slug}
-                href={`/p/${p.slug}`}
-                className="rack-card group flex w-[68vw] shrink-0 snap-start flex-col sm:w-[44vw] md:w-[26vw] lg:w-[22vw]"
+                type="button"
+                onClick={() => setOpen(p.slug)}
+                aria-haspopup="dialog"
+                className="rack-card group flex cursor-pointer text-left w-[68vw] shrink-0 snap-start flex-col sm:w-[44vw] md:w-[26vw] lg:w-[22vw]"
               >
                 <div className="flex aspect-[4/3] items-end px-[6%] pb-[8%]">
                   <ShelfUnit product={p} className="w-full" sizes="(min-width: 768px) 26vw, 68vw" />
@@ -67,10 +70,12 @@ export function Rack({ title, products, index }: { title: string; products: Prod
                   <span className="text-ink">{formatPrice(p.price)}</span>
                 </div>
                 <p className="label mt-1">{p.line}</p>
-              </Link>
+              </button>
             ))}
           </motion.div>
         </div>
+
+        <RackModal products={products} slug={open} onSelect={setOpen} onClose={() => setOpen(null)} />
 
         {distance > 0 && (
           <div className="mx-5 mt-12 h-px bg-white/10 md:mx-8">

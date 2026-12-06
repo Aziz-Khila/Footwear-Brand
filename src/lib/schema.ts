@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_LANDING, DEFAULT_SOCIALS } from "./defaults";
+import { DEFAULT_LANDING, DEFAULT_LOCATION, DEFAULT_SOCIALS } from "./defaults";
 
 export const SANS_FONTS = [
   "geist",
@@ -65,6 +65,17 @@ export const BrandSchema = z.object({
   layout: z.object({
     columns: z.number().int().min(3).max(6),
   }),
+  location: z
+    .object({
+      title: z.string(),
+      address: z.string(),
+      city: z.string(),
+      hours: z.string(),
+      phone: z.string(),
+      email: z.string(),
+      mapsUrl: z.string(),
+    })
+    .default(DEFAULT_LOCATION),
   landing: z
     .object({
       manifesto: z.string(),
@@ -75,9 +86,7 @@ export const BrandSchema = z.object({
       ),
       featuredLabel: z.string(),
       rackTitle: z.string(),
-      promises: z.array(z.object({ title: z.string(), body: z.string() })).max(3),
       closingTitle: z.string(),
-      newsletter: z.string(),
     })
     .default(DEFAULT_LANDING),
 });

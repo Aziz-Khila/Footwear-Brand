@@ -36,6 +36,10 @@ export function getProduct(slug: string) {
 /** Columns of the desktop wall grid. */
 export const WALL_COLUMNS = brand.layout.columns;
 
+/** The wall holds at most 3 rows; the full catalogue lives on the rack below. */
+export const WALL_MAX = WALL_COLUMNS * 3;
+export const wallProducts = products.slice(0, WALL_MAX);
+
 export function getNeighbors(slug: string) {
   const i = products.findIndex((p) => p.slug === slug);
   const n = products.length;
@@ -47,7 +51,7 @@ export function getNeighbors(slug: string) {
     // Only pairs that sit beside this one on the wall are shown flanking the hero,
     // so the zoom from the wall lands on the same shoes it started from.
     hasPrevOnWall: col > 0,
-    hasNextOnWall: col < WALL_COLUMNS - 1 && i + 1 < n,
+    hasNextOnWall: col < WALL_COLUMNS - 1 && i + 1 < Math.min(n, WALL_MAX),
   };
 }
 

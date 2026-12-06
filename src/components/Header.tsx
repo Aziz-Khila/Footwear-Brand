@@ -14,7 +14,7 @@ const SECTIONS = [
   ...(brand.landing.manifesto.trim() ? [{ id: "story", label: "Story" }] : []),
   { id: "featured", label: "Featured" },
   { id: "collection", label: "Collection" },
-  { id: "newsletter", label: "Newsletter" },
+  ...(brand.location.address.trim() ? [{ id: "visit", label: "Find us" }] : []),
 ];
 
 /** The section crossing the middle of the screen. */

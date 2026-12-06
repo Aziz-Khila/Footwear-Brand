@@ -8,13 +8,14 @@ import { api, assetUrl, type ExportResult, type StudioState } from "./api";
 import { Button, ColorInput, Field, NumberInput, Panel, Select, Slider, TextArea, TextInput } from "./fields";
 import { ProductsEditor } from "./ProductsEditor";
 
-type Section = "identity" | "theme" | "text" | "landing" | "shop" | "products" | "export";
+type Section = "identity" | "theme" | "text" | "landing" | "location" | "shop" | "products" | "export";
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: "identity", label: "Identity" },
   { id: "theme", label: "Theme" },
   { id: "text", label: "Text" },
   { id: "landing", label: "Landing page" },
+  { id: "location", label: "Location" },
   { id: "shop", label: "Shop settings" },
   { id: "products", label: "Products" },
   { id: "export", label: "Export" },
@@ -112,7 +113,11 @@ export function Studio() {
   const [sizesVersion, setSizesVersion] = useState(0);
   const [lastProduct, setLastProduct] = useState<string | null>(null);
 
+  // The newest product list, readable from uploads that finish after later edits
+  const latestProducts = useRef<ProductData[]>([]);
+
   const apply = useCallback((s: StudioState) => {
+    latestProducts.current = s.products;
     setState(s);
     setBrand(s.brand);
     setProducts(s.products);
@@ -161,7 +166,9 @@ export function Studio() {
     brandSaver.schedule(next);
   };
 
-  const editProducts = (next: ProductData[]) => {
+  const editProducts = (edit: (list: ProductData[]) => ProductData[]) => {
+    const next = edit(latestProducts.current);
+    latestProducts.current = next;
     setProducts(next);
     productSaver.schedule(next);
   };
@@ -221,6 +228,8 @@ export function Studio() {
   const t = brand.theme;
   const setTheme = (patch: Partial<BrandConfig["theme"]>) => editBrand((b) => ({ ...b, theme: { ...b.theme, ...patch } }));
   const setCopy = (patch: Partial<BrandConfig["copy"]>) => editBrand((b) => ({ ...b, copy: { ...b.copy, ...patch } }));
+  const setLocation = (patch: Partial<BrandConfig["location"]>) =>
+    editBrand((b) => ({ ...b, location: { ...b.location, ...patch } }));
   const setLanding = (patch: Partial<BrandConfig["landing"]>) =>
     editBrand((b) => ({ ...b, landing: { ...b.landing, ...patch } }));
   const setCommerce = (patch: Partial<BrandConfig["commerce"]>) =>
@@ -551,31 +560,40 @@ export function Studio() {
                 <TextInput value={brand.landing.rackTitle} onChange={(rackTitle) => setLanding({ rackTitle })} />
               </Field>
             </Panel>
-            <Panel title="Promises" hint="Up to three — shipping, returns, craft… Clear a title and text to drop one.">
-              {[0, 1, 2].map((i) => {
-                const item = brand.landing.promises[i] ?? { title: "", body: "" };
-                const setItem = (patch: Partial<typeof item>) => {
-                  const list = [0, 1, 2].map((j) => brand.landing.promises[j] ?? { title: "", body: "" });
-                  list[i] = { ...item, ...patch };
-                  setLanding({ promises: list.filter((p) => p.title.trim() || p.body.trim()) });
-                };
-                return (
-                  <div key={i} className="grid grid-cols-[1fr_2fr] gap-2">
-                    <TextInput value={item.title} placeholder={`Promise ${i + 1}`} onChange={(title) => setItem({ title })} />
-                    <TextInput value={item.body} placeholder="One sentence" onChange={(body) => setItem({ body })} />
-                  </div>
-                );
-              })}
-            </Panel>
-            <Panel title="Closing" hint="The last screen: a headline, a newsletter sign-up and the brand name rising letter by letter.">
+            <Panel title="Closing" hint="The last screen: a headline and the brand name rising letter by letter.">
               <Field label="Headline">
                 <TextInput value={brand.landing.closingTitle} onChange={(closingTitle) => setLanding({ closingTitle })} />
               </Field>
-              <Field label="Newsletter text" hint="The form shows a thank-you message; connect it to your email tool when going live.">
-                <TextInput value={brand.landing.newsletter} onChange={(newsletter) => setLanding({ newsletter })} />
-              </Field>
             </Panel>
           </>
+        )}
+
+        {section === "location" && (
+          <Panel title="Visit section" hint="Shown as its own section with a map. Clear the address to hide it.">
+            <Field label="Heading">
+              <TextInput value={brand.location.title} onChange={(title) => setLocation({ title })} />
+            </Field>
+            <Field label="Street address">
+              <TextInput value={brand.location.address} onChange={(address) => setLocation({ address })} />
+            </Field>
+            <Field label="City / country">
+              <TextInput value={brand.location.city} onChange={(city) => setLocation({ city })} />
+            </Field>
+            <Field label="Opening hours" hint="One line per row.">
+              <TextArea value={brand.location.hours} rows={3} onChange={(hours) => setLocation({ hours })} />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Phone">
+                <TextInput value={brand.location.phone} onChange={(phone) => setLocation({ phone })} />
+              </Field>
+              <Field label="Email">
+                <TextInput value={brand.location.email} onChange={(email) => setLocation({ email })} />
+              </Field>
+            </div>
+            <Field label="Google Maps link" hint="Optional. Used by “Get directions”; otherwise it searches the address.">
+              <TextInput value={brand.location.mapsUrl} onChange={(mapsUrl) => setLocation({ mapsUrl })} />
+            </Field>
+          </Panel>
         )}
 
         {section === "shop" && (

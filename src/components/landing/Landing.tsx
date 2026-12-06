@@ -4,8 +4,8 @@ import { socialLinks } from "@/lib/socials";
 import { Closing } from "./Closing";
 import { Featured } from "./Featured";
 import { Manifesto } from "./Manifesto";
-import { Promises } from "./Promises";
 import { Rack } from "./Rack";
+import { Visit } from "./Visit";
 
 /** Everything below the wall on the home page. Copy comes from the brand's `landing` settings. */
 export function Landing() {
@@ -16,7 +16,7 @@ export function Landing() {
     landing.manifesto.trim() ? "manifesto" : null,
     "featured",
     "rack",
-    landing.promises.length ? "promises" : null,
+    brand.location.address.trim() ? "visit" : null,
   ].filter(Boolean) as string[];
   const n = (id: string) => `(${String(sections.indexOf(id) + 1).padStart(2, "0")})`;
 
@@ -25,11 +25,10 @@ export function Landing() {
       {landing.manifesto.trim() && <Manifesto text={landing.manifesto} index={n("manifesto")} />}
       <Featured products={featured} label={landing.featuredLabel} index={n("featured")} />
       <Rack title={landing.rackTitle} products={products} index={n("rack")} />
-      <Promises items={landing.promises} index={n("promises")} />
+      <Visit index={n("visit")} />
       <Closing
         name={brand.name}
         title={landing.closingTitle}
-        newsletter={landing.newsletter}
         footerNote={copy.footerNote}
         socials={socialLinks(brand.socials)}
       />

@@ -61,6 +61,227 @@ export type ProcessedShoe = {
 };
 
 /**
+ * The model sometimes reads pale parts of a shoe (white or light-blue stripes, heel tabs,
+ * swooshes) as backdrop and punches them out. A see-through patch fully enclosed by the shoe
+ * is only a real gap if the backdrop actually shows in it; otherwise it is made solid again.
+ */
+function repairHoles(alpha: Uint8Array | Buffer, rgb: Buffer, W: number, H: number) {
+  const N = W * H;
+  const SOLID = 244;
+  const seen = new Uint8Array(N);
+  const queue = new Int32Array(N);
+
+  // Collects the connected see-through pixels around `start` into queue[0..length)
+  const flood = (start: number, from: number) => {
+    let end = from;
+    const visit = (j: number) => {
+      if (!seen[j] && alpha[j] < SOLID) {
+        seen[j] = 1;
+        queue[end++] = j;
+      }
+    };
+    visit(start);
+    for (let head = from; head < end; head++) {
+      const i = queue[head];
+      const x = i % W;
+      if (x > 0) visit(i - 1);
+      if (x < W - 1) visit(i + 1);
+      if (i >= W) visit(i - W);
+      if (i < N - W) visit(i + W);
+    }
+    return end;
+  };
+
+  // 1. Everything reachable from the photo's border is the real backdrop
+  let outer = 0;
+  for (let x = 0; x < W; x++) outer = flood((H - 1) * W + x, flood(x, outer));
+  for (let y = 0; y < H; y++) outer = flood(y * W + W - 1, flood(y * W, outer));
+
+  // 2. Backdrop colour per row, since studio sweeps are often a vertical gradient
+  const rows = new Float64Array(H * 3);
+  const counts = new Uint32Array(H);
+  const all = [0, 0, 0];
+  let total = 0;
+  for (let k = 0; k < outer; k++) {
+    const i = queue[k];
+    if (alpha[i] >= 12) continue;
+    const y = (i / W) | 0;
+    counts[y]++;
+    total++;
+    for (let c = 0; c < 3; c++) {
+      rows[y * 3 + c] += rgb[i * 3 + c];
+      all[c] += rgb[i * 3 + c];
+    }
+  }
+  const backdrop = (y: number, c: number) =>
+    counts[y] ? rows[y * 3 + c] / counts[y] : total ? all[c] / total : 255;
+
+  // 3. Enclosed patches: fill those that are mostly opaque already, or don't look like backdrop
+  for (let s = 0; s < N; s++) {
+    if (seen[s] || alpha[s] >= SOLID) continue;
+    const end = flood(s, 0);
+    let opacity = 0;
+    let distance = 0;
+    let tint = 0;
+    for (let k = 0; k < end; k++) {
+      const i = queue[k];
+      const y = (i / W) | 0;
+      opacity += alpha[i];
+      let low = 255;
+      let high = -255;
+      for (let c = 0; c < 3; c++) {
+        const d = rgb[i * 3 + c] - backdrop(y, c);
+        low = Math.min(low, d);
+        high = Math.max(high, d);
+      }
+      distance += Math.max(-low, high);
+      tint += high - low;
+    }
+    // A true gap shows the backdrop, perhaps a bit shaded: same hue and not far off in brightness
+    if (opacity / end >= 128 || tint / end > 10 || distance / end > 30) {
+      for (let k = 0; k < end; k++) alpha[queue[k]] = 255;
+    }
+  }
+}
+
+/**
+ * A real soft edge is only a few pixels wide. Faded patches deeper inside the shoe (a pale
+ * heel tab running into the outline) are made solid. The bottom is left for shadow removal.
+ */
+function solidifyInterior(alpha: Uint8Array | Buffer, W: number, H: number) {
+  const N = W * H;
+  const EDGE = 6;
+  const depth = new Uint8Array(N).fill(EDGE + 1);
+  const queue = new Int32Array(N);
+  let end = 0;
+  let top = H;
+  let bottom = 0;
+  for (let i = 0; i < N; i++) {
+    if (alpha[i] < 12) {
+      depth[i] = 0;
+      queue[end++] = i;
+    } else if (alpha[i] > 243) {
+      const y = (i / W) | 0;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
+  }
+  for (let head = 0; head < end; head++) {
+    const i = queue[head];
+    if (depth[i] >= EDGE) continue;
+    const x = i % W;
+    for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+      if (j < 0 || j >= N || depth[j] <= depth[i] + 1) continue;
+      depth[j] = depth[i] + 1;
+      queue[end++] = j;
+    }
+  }
+  const until = Math.max(0, Math.round(bottom - (bottom - top) * 0.2)) * W;
+  for (let i = 0; i < until; i++) {
+    if (depth[i] > EDGE && alpha[i] >= 128) alpha[i] = 255;
+  }
+}
+
+/**
+ * Removes the studio floor shadow, which shows up as a pale smear on a dark wall. Only the
+ * bottom of the shoe is touched, in two passes:
+ *  1. Soft shadow the model kept as solid: walking in from the backdrop, clear pixels that are
+ *     smooth and look like the backdrop only darker. Sole edges and textures stop the walk.
+ *  2. Faint leftovers the model was unsure about: drop them and keep solid pixels.
+ */
+function removeFloorShadow(alpha: Uint8Array | Buffer, rgb: Buffer, W: number, H: number) {
+  const N = W * H;
+  let top = H;
+  let bottom = -1;
+  for (let i = 0; i < N; i++) {
+    if (alpha[i] < 200) continue;
+    const y = (i / W) | 0;
+    if (y < top) top = y;
+    bottom = y;
+  }
+  if (bottom < 0) return;
+  const height = bottom - top;
+
+  // Backdrop colour of each row, from the pixels the model is sure are not shoe
+  const from = Math.max(0, Math.round(bottom - height * 0.2));
+  const backdrop = new Float64Array(H * 3).fill(255);
+  for (let y = from; y < H; y++) {
+    const sum = [0, 0, 0];
+    let n = 0;
+    for (let i = y * W; i < (y + 1) * W; i++) {
+      if (alpha[i] >= 12) continue;
+      n++;
+      for (let c = 0; c < 3; c++) sum[c] += rgb[i * 3 + c];
+    }
+    if (n) for (let c = 0; c < 3; c++) backdrop[y * 3 + c] = sum[c] / n;
+  }
+
+  const looksLikeShadow = (i: number) => {
+    const y = (i / W) | 0;
+    let low = Infinity;
+    let high = 0;
+    for (let c = 0; c < 3; c++) {
+      const ratio = rgb[i * 3 + c] / (backdrop[y * 3 + c] || 1);
+      low = Math.min(low, ratio);
+      high = Math.max(high, ratio);
+    }
+    // Clearly darker than the backdrop, so white and cream soles are left alone
+    return low > 0.5 && high < 0.97 && high - low < 0.18;
+  };
+  // Rubber and stitching have grain even when pale; a shadow is smooth across a whole patch
+  const smooth = (i: number) => {
+    const x = i % W;
+    const y = (i / W) | 0;
+    let low = 255;
+    let high = 0;
+    for (let v = Math.max(0, y - 4); v <= Math.min(H - 1, y + 4); v += 2) {
+      for (let u = Math.max(0, x - 4); u <= Math.min(W - 1, x + 4); u += 2) {
+        const g = rgb[(v * W + u) * 3 + 1];
+        if (g < low) low = g;
+        if (g > high) high = g;
+      }
+    }
+    return high - low <= 16;
+  };
+  const step = (i: number, j: number) =>
+    Math.max(
+      Math.abs(rgb[i * 3] - rgb[j * 3]),
+      Math.abs(rgb[i * 3 + 1] - rgb[j * 3 + 1]),
+      Math.abs(rgb[i * 3 + 2] - rgb[j * 3 + 2]),
+    );
+
+  const queue = new Int32Array(N);
+  const seen = new Uint8Array(N);
+  let end = 0;
+  for (let i = from * W; i < N; i++) {
+    if (alpha[i] < 12) {
+      seen[i] = 1;
+      queue[end++] = i;
+    }
+  }
+  const seeds = end;
+  for (let head = 0; head < end; head++) {
+    const i = queue[head];
+    const x = i % W;
+    for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+      if (j < from * W || j >= N || seen[j] || step(i, j) > 12 || !looksLikeShadow(j) || !smooth(j)) continue;
+      seen[j] = 1;
+      queue[end++] = j;
+    }
+  }
+  // A shadow is a thin sliver. Anything bigger means the walk leaked into the shoe, so keep it all
+  let shoe = 0;
+  for (let i = 0; i < N; i++) if (alpha[i] >= 200) shoe++;
+  let removed = 0;
+  for (let k = seeds; k < end; k++) if (alpha[queue[k]] >= 200) removed++;
+  if (removed < shoe * 0.02) for (let k = seeds; k < end; k++) alpha[queue[k]] = 0;
+
+  for (let i = Math.round(bottom - height * 0.12) * W; i < N; i++) {
+    alpha[i] = Math.max(0, Math.min(255, Math.round(((alpha[i] - 150) * 255) / 90)));
+  }
+}
+
+/**
  * Side profiles stand on one flat sole line and get steadily taller from toe to heel.
  * Pairs and three-quarter shots break both: the sole line steps, and the silhouette
  * dips between the two shoes. Measured on the cropped alpha mask.
@@ -160,6 +381,10 @@ export async function processShoePhoto(input: Buffer): Promise<ProcessedShoe> {
     .raw()
     .toBuffer();
   if (alpha.length !== N || rgb.length !== N * 3) throw new Error("Unexpected image layout while cutting out the photo.");
+
+  repairHoles(alpha, rgb, W, H);
+  solidifyInterior(alpha, W, H);
+  removeFloorShadow(alpha, rgb, W, H);
 
   // 2. Clean alpha, estimate the backdrop colour, find the bounding box
   let bgR = 0;
