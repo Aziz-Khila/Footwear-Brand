@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { formatPrice, pad, type Product } from "@/lib/products";
+import { pad, type Product } from "@/lib/products";
+import { Price } from "@/components/Price";
 import { ShelfUnit } from "../ShoeOnShelf";
 import { RackModal } from "./RackModal";
 
@@ -67,7 +68,7 @@ export function Rack({ title, products, index }: { title: string; products: Prod
                   <span>
                     <span className="text-mute/60">{pad(i + 1)}</span>&nbsp;&nbsp;<span className="text-ink">{p.name}</span>
                   </span>
-                  <span className="text-ink">{formatPrice(p.price)}</span>
+                  <span className="text-ink"><Price value={p.price} /></span>
                 </div>
                 <p className="label mt-1">{p.line}</p>
               </button>

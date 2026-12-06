@@ -1,0 +1,72 @@
+{
+  "id": "catchy99",
+  "name": "Catchy99",
+  "tagline": "The road to STREETWEAR.",
+  "logo": "logo-mxbigvb8wgyx.png",
+  "logoText": false,
+  "favicon": "favicon-mxbin9gdjdji.png",
+  "socials": {
+    "instagram": "https://www.instagram.com/catchy_99/?hl=fr",
+    "tiktok": "https://www.tiktok.com/@catchy99store?_t=8fxF1byF0yM&_r=1&fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAaet260Qrm4W-mDF3qOmYkLiN7dXQ1LUG-o5f3zHpvNsjzuj9P1wswziTJRKRA_aem_ZXTxlnPzzgJ3c5ieCEopMQ",
+    "x": "",
+    "youtube": "",
+    "facebook": "https://www.facebook.com/catchy99.2",
+    "pinterest": ""
+  },
+  "theme": {
+    "accent": "#dd2334",
+    "ink": "#efecf6",
+    "mute": "#a59fb5",
+    "wall": "#252728",
+    "spotlight": 0.7,
+    "haze": 1,
+    "sans": "syne",
+    "mono": "space-mono"
+  },
+  "copy": {
+    "collection": "",
+    "showroomLabel": "Our wall",
+    "wallHeadline": "Select a pair to take a closer look.",
+    "footerNote": "The road to STREETWEAR.",
+    "checkoutNotice": "Checkout isn't connected yet."
+  },
+  "commerce": {
+    "currency": "TND",
+    "locale": "fr-FR",
+    "sizeSystem": "EU",
+    "sizes": [
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46"
+    ],
+    "freeShippingThreshold": 150,
+    "whatsapp": ""
+  },
+  "layout": {
+    "columns": 4
+  },
+  "location": {
+    "title": "Visit the store",
+    "address": "Av. Mohamed rached el baji, Ariana, Tunisie, Ariana, Tunisia 2037",
+    "city": "Enaaser 2, Tunisia",
+    "hours": "10:00–20:00",
+    "phone": "+216 58 674 386",
+    "email": "",
+    "mapsUrl": "https://maps.app.goo.gl/tWLKEdwhqxNW7eWk8"
+  },
+  "landing": {
+    "manifesto": "Every piece at Catchy has a purpose. Fresh silhouettes, standout details and street-inspired styles that bring confidence to every step. Made for those who set their own pace, own their look and never blend into the background.",
+    "featured": [
+      "nike-air-force-1-07"
+    ],
+    "featuredLabel": "Featured drop",
+    "rackTitle": "The full rack",
+    "closingTitle": "Find your pair."
+  }
+}

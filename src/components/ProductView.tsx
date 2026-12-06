@@ -8,7 +8,9 @@ import { motion } from "motion/react";
 import { rememberReturn, wallMatchedGap } from "@/lib/camera";
 import { brand } from "@/lib/brand";
 import { useCart } from "@/lib/cart";
-import { SIZES, formatPrice, pad, type Product } from "@/lib/products";
+import { SIZES, pad, type Product } from "@/lib/products";
+import { Price } from "@/components/Price";
+import { ColorSwatches } from "@/components/ColorSwatches";
 import { ShoeOnShelf } from "./ShoeOnShelf";
 
 type Props = {
@@ -38,7 +40,15 @@ export function ProductView({ product, prev, next, showPrev, showNext, index, to
   const [nudge, setNudge] = useState(0);
   const [viewIndex, setViewIndex] = useState(0);
   const [swapped, setSwapped] = useState(false);
-  const views = product.views;
+  const [colorIndex, setColorIndex] = useState(0);
+  const variant = product.variants[colorIndex] ?? product.variants[0];
+  const views = variant.views;
+
+  const pickColor = (i: number) => {
+    setColorIndex(i);
+    setViewIndex(0);
+    setSwapped(true);
+  };
 
   const showView = (i: number) => {
     setViewIndex((i + views.length) % views.length);
@@ -85,7 +95,7 @@ export function ProductView({ product, prev, next, showPrev, showNext, index, to
       setNudge((n) => n + 1);
       return;
     }
-    add(product.slug, size);
+    add(product.slug, size, product.variants.length > 1 ? variant.name : undefined);
   };
 
   return (
@@ -107,8 +117,13 @@ export function ProductView({ product, prev, next, showPrev, showNext, index, to
           {product.name}
         </motion.h1>
         <motion.p {...rise(0.1)} className="label mt-3">
-          {product.colorway}
+          {variant.name}
         </motion.p>
+        {product.variants.length > 1 && (
+          <motion.div {...rise(0.12)} className="mt-3">
+            <ColorSwatches variants={product.variants} value={colorIndex} onChange={pickColor} />
+          </motion.div>
+        )}
         {views.length > 1 && (
           <motion.div {...rise(0.15)} className="mt-6">
             <p className="label mb-2">
@@ -183,7 +198,7 @@ export function ProductView({ product, prev, next, showPrev, showNext, index, to
               Model {pad(index + 1)} / {pad(total)}
             </span>
             <span className="text-[22px] font-semibold tracking-[-0.03em] text-ink normal-case">
-              {formatPrice(product.price)}
+              <Price value={product.price} />
             </span>
           </div>
 

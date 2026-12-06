@@ -40,7 +40,8 @@ export function Closing({
 
       <div
         aria-hidden
-        className="closing-mark mt-[10vh] flex select-none justify-center overflow-hidden whitespace-nowrap text-[19vw] font-bold leading-[0.8] tracking-[-0.06em]"
+        style={{ fontSize: `${Math.min(19, 90 / (letters.length * 0.8))}vw` }}
+        className="closing-mark mt-[10vh] flex select-none justify-center overflow-hidden whitespace-nowrap font-bold leading-[0.8] tracking-[-0.06em]"
       >
         {letters.map((l, i) => (
           <Letter key={i} progress={scrollYProgress} i={i} n={letters.length}>

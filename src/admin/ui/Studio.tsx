@@ -41,7 +41,7 @@ const SIZE_PRESETS: { label: string; system: string; sizes: string[] }[] = [
   { label: "UK 6–12", system: "UK", sizes: ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "11", "12"] },
 ];
 
-const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "CAD", "AUD", "JPY", "SEK", "DKK", "NOK", "PLN", "AED", "MAD"];
+const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "CAD", "AUD", "JPY", "SEK", "DKK", "NOK", "PLN", "AED", "MAD", "TND"];
 const LOCALES = [
   { value: "en-IE", label: "English (€1,234)" },
   { value: "en-US", label: "English US ($1,234)" },
@@ -615,6 +615,9 @@ export function Studio() {
                   />
                 </Field>
               </div>
+              <Field label="WhatsApp number" hint="Checkout opens a WhatsApp chat with the order to this number. Include the country code, e.g. +216 58 674 386. Left empty, the store phone is used.">
+                <TextInput value={brand.commerce.whatsapp ?? ""} onChange={(whatsapp) => setCommerce({ whatsapp })} placeholder="+216 …" />
+              </Field>
               <Field label="Free shipping from" hint="Drives the progress bar in the bag. Set 0 to always show free shipping.">
                 <NumberInput
                   value={brand.commerce.freeShippingThreshold}

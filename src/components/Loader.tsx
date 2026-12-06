@@ -64,6 +64,22 @@ export function Loader() {
       role="status"
       aria-label="Loading"
     >
+      <div className="ld-brand">
+        {brand.logo && (
+          // eslint-disable-next-line @next/next/no-img-element -- logos can be SVG of any aspect ratio
+          <img
+            src={assetUrl(brand.logo)}
+            alt=""
+            className="h-24 w-auto max-w-[260px] sm:h-32 sm:max-w-[340px] object-contain"
+          />
+        )}
+        {(brand.logoText || !brand.logo) && (
+          <span className="text-[40px] sm:text-[56px] font-bold tracking-[-0.04em] text-ink">
+            {brand.name}.
+          </span>
+        )}
+      </div>
+
       <div className="ld-loader" aria-hidden>
         {Array.from({ length: 9 }, (_, i) => (
           <div key={i} className="ld-text">
@@ -73,21 +89,6 @@ export function Loader() {
         <div className="ld-line" />
       </div>
 
-      <div className="ld-brand">
-        {brand.logo && (
-          // eslint-disable-next-line @next/next/no-img-element -- logos can be SVG of any aspect ratio
-          <img
-            src={assetUrl(brand.logo)}
-            alt=""
-            className="h-6 w-auto max-w-[140px] object-contain"
-          />
-        )}
-        {(brand.logoText || !brand.logo) && (
-          <span className="text-[15px] font-bold tracking-[-0.04em] text-ink">
-            {brand.name}.
-          </span>
-        )}
-      </div>
     </div>
   );
 }

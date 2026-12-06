@@ -167,10 +167,15 @@ export async function exportBrand(id: string): Promise<ExportResult> {
     delete rest.mirrorOf;
     return rest;
   };
-  const shipped = products.map((p) => ({ ...p, image: forSite(p.image), gallery: p.gallery.map(forSite) }));
+  const shipped = products.map((p) => ({
+    ...p,
+    image: forSite(p.image),
+    gallery: p.gallery.map(forSite),
+    colors: p.colors.map((c) => ({ ...c, views: c.views.map(forSite) })),
+  }));
   await fs.writeFile(path.join(dest, "src", "brand", "products.json"), JSON.stringify(shipped, null, 2) + "\n");
 
-  const images = shipped.flatMap((p) => [p.image.file, ...p.gallery.map((g) => g.file)]);
+  const images = shipped.flatMap((p) => [p.image.file, ...p.gallery.map((g) => g.file), ...p.colors.flatMap((c) => c.views.map((v) => v.file))]);
   const assets = new Set([...images, brand.logo, brand.favicon].filter(Boolean) as string[]);
   await fs.mkdir(path.join(dest, "public", "brand"), { recursive: true });
   for (const file of assets) {

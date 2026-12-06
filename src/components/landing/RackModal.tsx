@@ -8,6 +8,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { brand } from "@/lib/brand";
 import { useCart } from "@/lib/cart";
 import { SIZES, formatPrice, pad, type Product } from "@/lib/products";
+import { Price } from "@/components/Price";
+import { ColorSwatches } from "@/components/ColorSwatches";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
@@ -50,12 +52,15 @@ function Dialog({
   const [view, setView] = useState(0);
   const [size, setSize] = useState<string | null>(null);
   const [nudge, setNudge] = useState(false);
-  const views = product.views;
+  const [colorIndex, setColorIndex] = useState(0);
+  const variant = product.variants[colorIndex] ?? product.variants[0];
+  const views = variant.views;
   const current = views[Math.min(view, views.length - 1)];
   const n = products.length;
 
   const goProduct = (step: number) => {
     setView(0);
+    setColorIndex(0);
     setSize(null);
     setNudge(false);
     onSelect(products[(index + step + n) % n].slug);
@@ -86,7 +91,7 @@ function Dialog({
 
   const addToBag = () => {
     if (!size) return setNudge(true);
-    add(product.slug, size);
+    add(product.slug, size, product.variants.length > 1 ? variant.name : undefined);
     onClose();
   };
 
@@ -229,10 +234,22 @@ function Dialog({
             <h3 className="mt-2 text-balance text-[clamp(1.6rem,2.6vw,2.5rem)] font-semibold uppercase leading-[0.95] tracking-[-0.04em] text-ink">
               {product.name}
             </h3>
-            <p className="label mt-2">{product.colorway}</p>
+            <p className="label mt-2">{variant.name}</p>
+            {product.variants.length > 1 && (
+              <div className="mt-3">
+                <ColorSwatches
+                  variants={product.variants}
+                  value={colorIndex}
+                  onChange={(i) => {
+                    setColorIndex(i);
+                    setView(0);
+                  }}
+                />
+              </div>
+            )}
 
             <div className="mt-4 flex items-baseline gap-3">
-              <span className="text-[26px] font-semibold tracking-[-0.03em] text-ink">{formatPrice(product.price)}</span>
+              <span className="text-[26px] font-semibold tracking-[-0.03em] text-ink"><Price value={product.price} /></span>
               {lowStock && <span className="label text-ember">Only {available} sizes left</span>}
               {available === 0 && <span className="label text-ember">Sold out</span>}
             </div>

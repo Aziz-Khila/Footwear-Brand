@@ -16,7 +16,9 @@ function Word({ progress, range, children }: { progress: MotionValue<number>; ra
 /** A statement that lights up word by word as it scrolls through the viewport. */
 export function Manifesto({ text, index }: { text: string; index: string }) {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.4"] });
+  const textRef = useRef<HTMLParagraphElement>(null);
+  // Track the paragraph itself (not the padded section) so it's fully lit once its last line is on screen.
+  const { scrollYProgress } = useScroll({ target: textRef, offset: ["start 0.8", "end 0.97"] });
   const words = text.split(/\s+/).filter(Boolean);
 
   return (
@@ -24,7 +26,7 @@ export function Manifesto({ text, index }: { text: string; index: string }) {
       <p className="label mb-8">
         <span className="text-ember">{index}</span>&nbsp;&nbsp;Manifesto
       </p>
-      <p className="text-[clamp(1.9rem,4.6vw,4.4rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-ink">
+      <p ref={textRef} className="text-[clamp(1.9rem,4.6vw,4.4rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-ink">
         {words.map((w, i) => (
           <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
             {w}

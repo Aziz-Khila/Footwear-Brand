@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { scaleForAspect } from "@/lib/scale";
-import type { BrandConfig, ProductData, ProductImage } from "@/lib/schema";
+import type { BrandConfig, ProductColor, ProductData, ProductImage } from "@/lib/schema";
 import { slugify, uniqueSlug } from "@/lib/slug";
 import { api, assetUrl, type UploadedShoe } from "./api";
 import { Button, Chips, Field, NumberInput, Panel, Slider, TextArea, TextInput } from "./fields";
@@ -153,6 +153,9 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
   const addInput = useRef<HTMLInputElement>(null);
   const replaceInput = useRef<HTMLInputElement>(null);
   const anglesInput = useRef<HTMLInputElement>(null);
+  const colorInput = useRef<HTMLInputElement>(null);
+  /** Which colour the photo picker is adding to; null = a brand-new colour. */
+  const colorTarget = useRef<number | null>(null);
 
   const current = products.find((p) => p.slug === selected) ?? null;
 
@@ -222,6 +225,7 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
               scale: main.scale,
               image: wallImage,
               gallery: rest.map(toImage),
+              colors: [],
             },
           ];
         });
@@ -278,6 +282,66 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
   const removeView = (file: string) => {
     if (!current) return;
     update(current.slug, { gallery: current.gallery.filter((g) => g.file !== file) });
+  };
+
+  const updateColors = (target: ProductData, edit: (colors: ProductColor[]) => ProductColor[]) =>
+    updateLater(target, (p) => ({ colors: edit(p.colors) }));
+
+  /** Upload photos for an existing colour (index) or as a new colour (null). */
+  const addColorPhotos = async (files: FileList | null) => {
+    const index = colorTarget.current;
+    if (!current || !files?.length) return;
+    try {
+      const views = (await processAll([...files], { done: 0, total: files.length })).map(toImage);
+      if (index === null) {
+        updateColors(current, (colors) => [
+          ...colors,
+          { name: `Colour ${colors.length + 2}`, hex: "#888888", views },
+        ]);
+      } else {
+        updateColors(current, (colors) =>
+          colors.map((c, i) => (i === index ? { ...c, views: [...c.views, ...views] } : c)),
+        );
+      }
+    } catch (err) {
+      onError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  /** Mirror one photo of a colour; flipping a mirrored photo restores the original. */
+  const flipColorPhoto = async (colorIndex: number, file: string) => {
+    if (!current) return;
+    const target = current.colors[colorIndex]?.views.find((v) => v.file === file);
+    if (!target) return;
+    const swapFacing = (f: ProductImage["facing"]) => (f === "right" ? "left" : f === "left" ? "right" : undefined);
+    const replaceView = (next: ProductImage) =>
+      updateColors(current, (colors) =>
+        colors.map((c, i) => (i === colorIndex ? { ...c, views: c.views.map((v) => (v.file === file ? next : v)) } : c)),
+      );
+    if (target.mirrorOf) {
+      replaceView(unmirrored(target));
+      return;
+    }
+    setBusy("Flipping");
+    try {
+      const img = await api.flip(file);
+      const facing = swapFacing(target.facing);
+      replaceView({ ...target, file: img.file, width: img.width, height: img.height, mirrorOf: file, ...(facing ? { facing } : {}) });
+    } catch (err) {
+      onError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const pickColorPhotos = (index: number | null) => {
+    colorTarget.current = index;
+    colorInput.current?.click();
+  };
+
+  const patchColor = (index: number, patch: Partial<ProductColor>) => {
+    if (!current) return;
+    updateColors(current, (colors) => colors.map((c, i) => (i === index ? { ...c, ...patch } : c)));
   };
 
   const replacePhoto = async (files: FileList | null) => {
@@ -594,6 +658,105 @@ export function ProductsEditor({ brand, products, onChange, modelReady, onModelR
               <TextInput value={current.colorway} onChange={(colorway) => update(current.slug, { colorway })} />
             </Field>
           </div>
+
+          <Field
+            label={`Colours (${current.colors.length + 1})`}
+            hint="Other colours this shoe comes in. Visitors get a colour picker on the product page; each colour has its own photos."
+          >
+            <div className="space-y-2">
+              <div className="flex items-center gap-3 rounded-lg border border-white/[0.07] bg-black/30 p-2">
+                <input
+                  type="color"
+                  aria-label="Main colour swatch"
+                  value={current.colorHex ?? "#d9d9d9"}
+                  onChange={(e) => update(current.slug, { colorHex: e.target.value })}
+                  className="size-8 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+                <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink">
+                  {current.colorway || "Main colourway"}
+                </span>
+                <span className="label text-[9px]">Main</span>
+              </div>
+
+              {current.colors.map((c, ci) => (
+                <div key={ci} className="space-y-2 rounded-lg border border-white/[0.07] bg-black/30 p-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      aria-label={`${c.name} swatch`}
+                      value={c.hex}
+                      onChange={(e) => patchColor(ci, { hex: e.target.value })}
+                      className="size-8 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <TextInput value={c.name} onChange={(name) => patchColor(ci, { name })} />
+                    </div>
+                    <Button
+                      variant="danger"
+                      onClick={() => updateColors(current, (colors) => colors.filter((_, i) => i !== ci))}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {c.views.map((v, vi) => (
+                      <div key={v.file} className="group relative rounded-md border border-white/[0.07] bg-black/40 p-1">
+                        <div className="grid aspect-square place-items-center">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- studio preview of an uploaded asset */}
+                          <img src={assetUrl(v.file)} alt="" draggable={false} className="max-h-full w-full object-contain" />
+                        </div>
+                        <div className="absolute inset-x-0.5 bottom-0.5 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                          <button
+                            type="button"
+                            aria-label="Flip photo"
+                            title="Flip direction"
+                            disabled={!!busy}
+                            onClick={() => flipColorPhoto(ci, v.file)}
+                            className="flex-1 rounded bg-black/80 py-0.5 text-[10px] text-ink hover:bg-black disabled:opacity-40"
+                          >
+                            ⇋
+                          </button>
+                          {c.views.length > 1 && (
+                            <button
+                              type="button"
+                              aria-label="Remove photo"
+                              onClick={() => patchColor(ci, { views: c.views.filter((_, i) => i !== vi) })}
+                              className="rounded bg-black/80 px-1.5 py-0.5 text-[10px] text-red-300 hover:bg-black"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => pickColorPhotos(ci)}
+                      disabled={!!busy}
+                      className="grid aspect-square place-items-center rounded-md border border-dashed border-white/15 text-mute hover:border-white/35 hover:text-ink disabled:opacity-40"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              <Button onClick={() => pickColorPhotos(null)} disabled={!!busy}>
+                + Add colour (upload its photos)
+              </Button>
+            </div>
+          </Field>
+          <input
+            ref={colorInput}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={(e) => {
+              addColorPhotos(e.target.files);
+              e.target.value = "";
+            }}
+          />
 
           <Field label="URL slug" hint="Used in the product address. Saved when you leave the field.">
             <SlugInput

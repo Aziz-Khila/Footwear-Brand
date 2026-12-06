@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useLayoutEffect, useState } from "react";
 import { rememberPageOrigin, revealReturn } from "@/lib/camera";
-import { WALL_COLUMNS, formatPrice, pad, wallProducts } from "@/lib/products";
+import { WALL_COLUMNS, pad, wallProducts } from "@/lib/products";
+import { Price } from "@/components/Price";
 import { ShoeOnShelf } from "./ShoeOnShelf";
 
 export function Wall() {
@@ -43,7 +44,7 @@ export function Wall() {
                 <span className="text-mute/60">{pad(i + 1)}</span>&nbsp;&nbsp;
                 <span className="text-ink">{p.name}</span>
               </span>
-              <span className="text-ink">{formatPrice(p.price)}</span>
+              <span className="text-ink"><Price value={p.price} /></span>
             </div>
           </Link>
         </li>

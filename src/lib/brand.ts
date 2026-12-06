@@ -9,7 +9,10 @@ type BrandFile = Omit<BrandConfig, "landing" | "socials" | "logoText" | "locatio
   socials?: BrandConfig["socials"];
   logoText?: boolean;
 };
-type ProductFile = Omit<ProductData, "gallery"> & { gallery?: ProductData["gallery"] };
+type ProductFile = Omit<ProductData, "gallery" | "colors"> & {
+  gallery?: ProductData["gallery"];
+  colors?: ProductData["colors"];
+};
 
 /**
  * The brand this storefront renders. Edited through the admin, or by hand in src/brand/.
@@ -33,6 +36,7 @@ export const brand: BrandConfig = {
 export const brandProducts: ProductData[] = (productsJson as ProductFile[]).map((p) => ({
   ...p,
   gallery: p.gallery ?? [],
+  colors: p.colors ?? [],
 }));
 
 export const assetUrl = (file: string) => `/brand/${file}`;
@@ -44,3 +48,4 @@ const priceFormat = new Intl.NumberFormat(brand.commerce.locale, {
 });
 
 export const formatPrice = (value: number) => priceFormat.format(value);
+export const formatPriceParts = (value: number) => priceFormat.formatToParts(value);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   motion,
   useReducedMotion,
@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import { formatPrice, pad, type Product } from "@/lib/products";
 import { ShelfUnit } from "../ShoeOnShelf";
+import { ColorSwatches } from "../ColorSwatches";
 
 const CALLOUTS = ["callout-0", "callout-1", "callout-2"] as const;
 
@@ -59,6 +60,9 @@ function Slide({
   label: string;
 }) {
   const reduce = useReducedMotion();
+  const [colorIndex, setColorIndex] = useState(0);
+  const [swapped, setSwapped] = useState(false);
+  const variant = product.variants[colorIndex] ?? product.variants[0];
   const first = i === 0;
   const last = i === n - 1;
   const at: At = (t) => (i + t) / n;
@@ -92,7 +96,12 @@ function Slide({
         style={{ x: shoeX, rotate: shoeRotate, scale: shoeScale, "--glow": glow } as MotionStyle}
         className="relative w-[min(86vw,104svh)] md:w-[min(58vw,104svh)]"
       >
-        <ShelfUnit product={product} className="unit-glow-var w-full" />
+        <ShelfUnit
+          product={product}
+          view={variant.views[0]}
+          swap={swapped}
+          className="unit-glow-var w-full"
+        />
         {product.details.slice(0, 3).map((d, k) => (
           <Callout key={d} progress={p} at={at} k={k} last={last} className={CALLOUTS[k]}>
             {d}
@@ -112,8 +121,16 @@ function Slide({
             {product.name}
           </h2>
           <p className="label mt-3">
-            {product.colorway} — {formatPrice(product.price)}
+            {variant.name} — {formatPrice(product.price)}
           </p>
+          {product.variants.length > 1 && (
+            <div className="mt-3">
+              <ColorSwatches variants={product.variants} value={colorIndex} onChange={(c) => {
+                  setColorIndex(c);
+                  setSwapped(true);
+                }} />
+            </div>
+          )}
         </div>
         <Link href={`/p/${product.slug}`} className="pill group w-auto self-start md:self-auto">
           <span className="pl-5 pr-4 text-[13px] font-semibold">View the pair</span>

@@ -4,6 +4,7 @@
     "name": "Nike Air Force 1 '07",
     "line": "Lifestyle",
     "colorway": "White / White",
+    "colors": [],
     "price": 119.99,
     "description": "The 1982 basketball original in all-white leather.",
     "details": [
@@ -27,6 +28,23 @@
     "name": "Adidas Handball Spezial",
     "line": "Classics",
     "colorway": "Collegiate Navy / Clear Sky / Gum",
+    "colorHex": "#1f2b42",
+    "colors": [
+      {
+        "name": "Sombre Graphite",
+        "hex": "#6c6468",
+        "views": [
+          {
+            "file": "shoe-mxbk7ac5vqej.png",
+            "width": 1400,
+            "height": 596,
+            "view": "side",
+            "facing": "left",
+            "mirrorOf": "shoe-mxbk0i38bfpl.png"
+          }
+        ]
+      }
+    ],
     "price": 110,
     "description": "A handball court shoe from the late 1970s, in navy suede with a gum sole.",
     "details": [
@@ -37,27 +55,21 @@
     "soldOut": [],
     "scale": 0.92,
     "image": {
-      "file": "shoe-mx78z7mkugvx.png",
+      "file": "shoe-mxbk160yefg8.png",
       "width": 1400,
-      "height": 589,
+      "height": 590,
       "view": "side",
-      "facing": "left"
+      "facing": "left",
+      "mirrorOf": "shoe-mx78z8v80jzn.png"
     },
-    "gallery": [
-      {
-        "file": "shoe-mx78z8v80jzn.png",
-        "width": 1400,
-        "height": 590,
-        "view": "side",
-        "facing": "right"
-      }
-    ]
+    "gallery": []
   },
   {
     "slug": "nike-air-max-90",
     "name": "Nike Air Max 90",
     "line": "Running",
     "colorway": "White / Light Smoke Grey / Photon Dust",
+    "colors": [],
     "price": 149.99,
     "description": "The 1990 runner with its visible Air unit in the heel.",
     "details": [
@@ -81,6 +93,7 @@
     "name": "New Balance 530",
     "line": "Running",
     "colorway": "White / Silver / Navy",
+    "colors": [],
     "price": 120,
     "description": "A 2000s running design with an open mesh upper and ABZORB cushioning.",
     "details": [
@@ -105,6 +118,7 @@
     "name": "Air Jordan 1 Low",
     "line": "Court",
     "colorway": "White / White",
+    "colors": [],
     "price": 129.99,
     "description": "The low-cut take on the first Air Jordan, in tonal white.",
     "details": [
@@ -124,58 +138,24 @@
     "gallery": []
   },
   {
-    "slug": "vapor-17-elite-sg-pro",
-    "name": "Nike Mercurial Vapor 17 Elite",
-    "line": "Football",
-    "colorway": "Bright Crimson / Copper",
-    "price": 279.99,
-    "description": "A soft-ground speed boot. A sock-fit knit upper with a metallic copper stripe, locked onto a plate with screw-in studs for wet, heavy pitches.",
+    "slug": "jordan-spizike-low",
+    "name": "Jordan Spizike Low",
+    "line": "Court",
+    "colorway": "White / Grey Fog / Fire Red / Black",
+    "colors": [],
+    "price": 169.99,
+    "description": "A low-cut blend of details from several classic Jordans.",
     "details": [
-      "Sock-fit knit upper",
-      "Screw-in SG-Pro studs",
-      "Anti-clog traction plate"
-    ],
-    "soldOut": [
-      "38",
-      "39",
-      "42"
-    ],
-    "scale": 0.91,
-    "image": {
-      "file": "shoe-mw6cv081hv0i.png",
-      "width": 1400,
-      "height": 632,
-      "view": "side",
-      "facing": "left"
-    },
-    "gallery": [
-      {
-        "file": "shoe-mw6cq8v34yb2.png",
-        "width": 1400,
-        "height": 636,
-        "view": "side",
-        "facing": "right"
-      }
-    ]
-  },
-  {
-    "slug": "nike-air-max-95",
-    "name": "Nike Air Max 95 Big Bubble",
-    "line": "Running",
-    "colorway": "Black / White / Wolf Grey / Anthracite",
-    "price": 189.99,
-    "description": "The layered 1995 runner with enlarged Air units.",
-    "details": [
-      "Layered upper",
-      "Visible Max Air",
-      "Style IX7924-001"
+      "Leather upper",
+      "Speckled midsole",
+      "Style IV6047-100"
     ],
     "soldOut": [],
-    "scale": 0.89,
+    "scale": 0.87,
     "image": {
-      "file": "shoe-mx795d8cmwzl.png",
+      "file": "shoe-mx795efb073a.png",
       "width": 1400,
-      "height": 683,
+      "height": 741,
       "view": "side",
       "facing": "left"
     },
@@ -186,6 +166,7 @@
     "name": "Adidas Campus 00s",
     "line": "Lifestyle",
     "colorway": "Wonder Quartz / Cream White / Wonder Mauve",
+    "colors": [],
     "price": 120,
     "description": "The Campus with chunky 2000s proportions, in pale pink suede.",
     "details": [
@@ -210,6 +191,7 @@
     "name": "Nike Dunk Low Premium",
     "line": "Court",
     "colorway": "Bog Green / Black / Luminous Green",
+    "colors": [],
     "price": 129.99,
     "description": "The 1985 college hoops shape with a croc-textured upper.",
     "details": [
@@ -233,6 +215,7 @@
     "name": "Nike P-6000",
     "line": "Running",
     "colorway": "College Grey / Vast Grey / Coconut Milk / Burgundy Crush",
+    "colors": [],
     "price": 109.99,
     "description": "A mash-up of early-2000s Pegasus runners in mesh and metallic overlays.",
     "details": [
@@ -260,46 +243,24 @@
     ]
   },
   {
-    "slug": "nike-air-max-plus",
-    "name": "Nike Air Max Plus",
+    "slug": "nike-initiator",
+    "name": "Nike Initiator",
     "line": "Running",
-    "colorway": "White / Black / Cool Grey",
-    "price": 189.99,
-    "description": "The 1998 design with wavy side ribs and Tuned Air.",
+    "colorway": "Light Bone / Coconut Milk / Metallic Silver",
+    "colors": [],
+    "price": 84.99,
+    "description": "A retro runner in mesh with metallic details.",
     "details": [
       "Mesh upper",
-      "Tuned Air cushioning",
-      "Style 604133-139"
+      "Foam midsole",
+      "Style HQ1179-001"
     ],
     "soldOut": [],
-    "scale": 0.92,
+    "scale": 0.89,
     "image": {
-      "file": "shoe-mx79576hcmuh.png",
+      "file": "shoe-mx7958i28lgf.png",
       "width": 1400,
-      "height": 608,
-      "view": "side",
-      "facing": "left"
-    },
-    "gallery": []
-  },
-  {
-    "slug": "jordan-spizike-low",
-    "name": "Jordan Spizike Low",
-    "line": "Court",
-    "colorway": "White / Grey Fog / Fire Red / Black",
-    "price": 169.99,
-    "description": "A low-cut blend of details from several classic Jordans.",
-    "details": [
-      "Leather upper",
-      "Speckled midsole",
-      "Style IV6047-100"
-    ],
-    "soldOut": [],
-    "scale": 0.87,
-    "image": {
-      "file": "shoe-mx795efb073a.png",
-      "width": 1400,
-      "height": 741,
+      "height": 692,
       "view": "side",
       "facing": "left"
     },
@@ -310,6 +271,7 @@
     "name": "Nike SB Zoom Blazer Mid",
     "line": "Skate",
     "colorway": "Black / White",
+    "colors": [],
     "price": 94.99,
     "description": "The mid-cut Blazer rebuilt for skateboarding, in black suede.",
     "details": [
@@ -333,6 +295,7 @@
     "name": "Nike Shox NZ",
     "line": "Running",
     "colorway": "Black",
+    "colors": [],
     "price": 129.99,
     "description": "The early-2000s runner on its column heel, in glossy black.",
     "details": [
@@ -352,23 +315,48 @@
     "gallery": []
   },
   {
-    "slug": "nike-initiator",
-    "name": "Nike Initiator",
+    "slug": "nike-air-max-plus",
+    "name": "Nike Air Max Plus",
     "line": "Running",
-    "colorway": "Light Bone / Coconut Milk / Metallic Silver",
-    "price": 84.99,
-    "description": "A retro runner in mesh with metallic details.",
+    "colorway": "White / Black / Cool Grey",
+    "colors": [],
+    "price": 189.99,
+    "description": "The 1998 design with wavy side ribs and Tuned Air.",
     "details": [
       "Mesh upper",
-      "Foam midsole",
-      "Style HQ1179-001"
+      "Tuned Air cushioning",
+      "Style 604133-139"
+    ],
+    "soldOut": [],
+    "scale": 0.92,
+    "image": {
+      "file": "shoe-mx79576hcmuh.png",
+      "width": 1400,
+      "height": 608,
+      "view": "side",
+      "facing": "left"
+    },
+    "gallery": []
+  },
+  {
+    "slug": "nike-air-max-95",
+    "name": "Nike Air Max 95 Big Bubble",
+    "line": "Running",
+    "colorway": "Black / White / Wolf Grey / Anthracite",
+    "colors": [],
+    "price": 189.99,
+    "description": "The layered 1995 runner with enlarged Air units.",
+    "details": [
+      "Layered upper",
+      "Visible Max Air",
+      "Style IX7924-001"
     ],
     "soldOut": [],
     "scale": 0.89,
     "image": {
-      "file": "shoe-mx7958i28lgf.png",
+      "file": "shoe-mx795d8cmwzl.png",
       "width": 1400,
-      "height": 692,
+      "height": 683,
       "view": "side",
       "facing": "left"
     },

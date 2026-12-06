@@ -61,6 +61,8 @@ export const BrandSchema = z.object({
     sizeSystem: z.string().min(1),
     sizes: z.array(z.string().min(1)).min(1),
     freeShippingThreshold: z.number().min(0),
+    /** WhatsApp number orders are sent to, with country code. Falls back to the store phone. */
+    whatsapp: z.string().default(""),
   }),
   layout: z.object({
     columns: z.number().int().min(3).max(6),
@@ -103,11 +105,22 @@ export const ImageSchema = z.object({
   mirrorOf: z.string().optional(),
 });
 
+/** Another colour of the same shoe, with its own photos (first one is shown first). */
+export const ColorSchema = z.object({
+  name: z.string().min(1),
+  hex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  views: z.array(ImageSchema).min(1),
+});
+
 export const ProductSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string().min(1),
   line: z.string(),
   colorway: z.string(),
+  /** Swatch colour of the main colourway (only shown when the shoe has other colours). */
+  colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  /** Other colours this shoe comes in. */
+  colors: z.array(ColorSchema).default([]),
   price: z.number().min(0),
   description: z.string(),
   details: z.array(z.string()),
@@ -124,6 +137,7 @@ export const ProductsSchema = z.array(ProductSchema);
 
 export type BrandConfig = z.infer<typeof BrandSchema>;
 export type ProductData = z.infer<typeof ProductSchema>;
+export type ProductColor = z.infer<typeof ColorSchema>;
 export type ProductImage = z.infer<typeof ImageSchema>;
 export type SansFont = (typeof SANS_FONTS)[number];
 export type MonoFont = (typeof MONO_FONTS)[number];
